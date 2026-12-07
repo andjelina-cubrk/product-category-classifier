@@ -2,6 +2,14 @@
 import joblib
 import os
 import sys
+from sklearn.base import BaseEstimator, TransformerMixin
+
+# Ova klasa MORA biti ovde da bi joblib uspešno učitao model,
+# jer je model treniran sa ovom custom klasom.
+class NumericFeatures(BaseEstimator, TransformerMixin):
+    def fit(self, X, y=None): return self
+    def transform(self, X):
+        return [[len(str(x)), len(str(x).split()), int(any(c.isdigit() for c in str(x)))] for x in X]
 
 def main():
     model_path = os.path.join('models', 'model.pkl')

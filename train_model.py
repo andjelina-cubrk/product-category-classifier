@@ -15,16 +15,21 @@ class NumericFeatures(BaseEstimator, TransformerMixin):
 
 def main():
     print("Učitavanje podataka...")
+    
     # Putanja do podataka
     data_path = os.path.join('data', 'products.csv')
     df = pd.read_csv(data_path)
     
-    # Čišćenje
-    df = df.dropna(subset=['Product Title', 'Category Label'])
-    X = df['Product Title'].astype(str).values
-    y = df['Category Label'].values
+    # --- OVO JE NEDOSTAJALO: Čišćenje imena kolona ---
+    df.columns = df.columns.str.strip().str.lower()
+    
+    # Sada koristimo očišćena imena (mala slova bez razmaka)
+    df = df.dropna(subset=['product title', 'category label'])
+    X = df['product title'].astype(str).values
+    y = df['category label'].values
 
     print("Kreiranje i treniranje modela...")
+    
     # Pipeline
     features = FeatureUnion([
         ('tfidf', TfidfVectorizer(ngram_range=(1, 2), min_df=2)),
@@ -33,7 +38,8 @@ def main():
     
     pipeline = Pipeline([
         ('features', features),
-        ('classifier', LinearSVC(class_weight='balanced', random_state=42))
+        # Dodao sam max_iter=5000 da izbegnemo ono upozorenje
+        ('classifier', LinearSVC(class_weight='balanced', random_state=42, max_iter=5000))
     ])
 
     # Treniranje na celom skupu
